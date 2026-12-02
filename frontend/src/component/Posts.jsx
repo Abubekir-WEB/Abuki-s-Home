@@ -424,20 +424,35 @@ function Posts() {
               )}
 
               {/* Post image */}
-              {postImage && (
-                <img
-                  className="post-image"
-                  src={postImage}
-                  alt="Post attachment"
-                  loading="lazy"
-                  onError={(event) => {
-                    console.error(
-                      "Post image failed to load:",
-                      event.currentTarget.src
-                    );
-                  }}
-                />
-              )}
+             {/* Post image or video */}
+{/* Post image or video */}
+{postImage && (
+  item.mediaType === "video" ||
+  /\.(mp4|webm|mov)(\?.*)?$/i.test(item.postPicture || "") ? (
+    <video
+      className="post-image post-video"
+      src={postImage}
+      controls
+      playsInline
+      preload="metadata"
+    >
+      Your browser does not support video playback.
+    </video>
+  ) : (
+    <img
+      className="post-image"
+      src={postImage}
+      alt="Post attachment"
+      loading="lazy"
+      onError={(event) => {
+        console.error(
+          "Post image failed to load:",
+          event.currentTarget.src
+        );
+      }}
+    />
+  )
+)}
 
               {/* Like, comment and view actions */}
               {postId != null && (

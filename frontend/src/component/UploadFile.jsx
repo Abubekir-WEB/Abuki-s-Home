@@ -3,6 +3,17 @@ import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import "./UploadFile.css";
 
+const API_URL = "http://localhost:4000/user";
+
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
+
+const ALLOWED_VIDEO_TYPES = [
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+];
+
 function UploadFile({ onClose, onPostSuccess }) {
     const [file, setFile] = useState(null);
     const [text, setText] = useState("");
@@ -15,7 +26,9 @@ function UploadFile({ onClose, onPostSuccess }) {
 
     const token = localStorage.getItem("token");
 
-    // Close modal with Escape key
+    const isVideo = file?.type.startsWith("video/");
+
+    // Close modal with Escape key.
     useEffect(() => {
         function handleEscape(e) {
             if (e.key === "Escape" && !loading) {
@@ -23,39 +36,67 @@ function UploadFile({ onClose, onPostSuccess }) {
             }
         }
 
+        const previousOverflow = document.body.style.overflow;
+
         document.addEventListener("keydown", handleEscape);
         document.body.style.overflow = "hidden";
 
         return () => {
             document.removeEventListener("keydown", handleEscape);
-            document.body.style.overflow = "";
-            if (preview) URL.revokeObjectURL(preview);
+            document.body.style.overflow = previousOverflow;
         };
-    }, [onClose, loading, preview]);
+    }, [onClose, loading]);
+
+    // Clean up preview URLs when they are replaced or removed.
+    useEffect(() => {
+        if (!preview) return;
+
+        return () => {
+            URL.revokeObjectURL(preview);
+        };
+    }, [preview]);
 
     function handleFileChange(e) {
         const selectedFile = e.target.files[0];
 
-        if (preview) {
-            URL.revokeObjectURL(preview);
-        }
-
-        setFile(selectedFile || null);
-
-        if (selectedFile && selectedFile.type.startsWith("image/")) {
-            setPreview(URL.createObjectURL(selectedFile));
-        } else {
-            setPreview("");
-        }
+        if (!selectedFile) return;
 
         setMessage("");
+        setError(false);
+
+        const isImage = selectedFile.type.startsWith("image/");
+        const isSupportedVideo = ALLOWED_VIDEO_TYPES.includes(
+            selectedFile.type
+        );
+
+        if (!isImage && !isSupportedVideo) {
+            setMessage(
+                "Please select an image or a supported video (MP4, WebM, MOV)."
+            );
+            setError(true);
+            e.target.value = "";
+            return;
+        }
+
+        if (isImage && selectedFile.size > MAX_IMAGE_SIZE) {
+            setMessage("Images must be smaller than 10 MB.");
+            setError(true);
+            e.target.value = "";
+            return;
+        }
+
+        if (isSupportedVideo && selectedFile.size > MAX_VIDEO_SIZE) {
+            setMessage("Videos must be smaller than 100 MB.");
+            setError(true);
+            e.target.value = "";
+            return;
+        }
+
+        setFile(selectedFile);
+        setPreview(URL.createObjectURL(selectedFile));
     }
 
     function removeFile() {
-        if (preview) {
-            URL.revokeObjectURL(preview);
-        }
-
         setFile(null);
         setPreview("");
 
@@ -71,7 +112,7 @@ function UploadFile({ onClose, onPostSuccess }) {
         setError(false);
 
         if (!text.trim() && !file) {
-            setMessage("Please write something or select a file.");
+            setMessage("Please write something or select media.");
             setError(true);
             return;
         }
@@ -94,7 +135,7 @@ function UploadFile({ onClose, onPostSuccess }) {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:4000/user/upload",
+                `${API_URL}/upload`,
                 formData,
                 {
                     headers: {
@@ -109,10 +150,6 @@ function UploadFile({ onClose, onPostSuccess }) {
 
             setError(false);
 
-            if (onPostSuccess) {
-                onPostSuccess();
-            }
-
             setFile(null);
             setText("");
             setPreview("");
@@ -121,7 +158,11 @@ function UploadFile({ onClose, onPostSuccess }) {
                 fileInputRef.current.value = "";
             }
 
-            // Close after successful upload
+            if (onPostSuccess) {
+                await onPostSuccess();
+            }
+
+            // Close after successful upload.
             setTimeout(() => {
                 onClose();
             }, 700);
@@ -201,18 +242,31 @@ function UploadFile({ onClose, onPostSuccess }) {
                             {text.length}/1000
                         </div>
 
-                        {preview && (
+                        {/* Image or video preview */}
+                        {preview && file && (
                             <div className="upload-preview">
-                                <img
-                                    src={preview}
-                                    alt="Selected file preview"
-                                />
+                                {isVideo ? (
+                                    <video
+                                        src={preview}
+                                        controls
+                                        playsInline
+                                        className="upload-preview-video"
+                                    >
+                                        Your browser does not support video.
+                                    </video>
+                                ) : (
+                                    <img
+                                        src={preview}
+                                        alt="Selected image preview"
+                                    />
+                                )}
 
                                 <button
                                     type="button"
                                     className="upload-remove-preview"
                                     onClick={removeFile}
-                                    aria-label="Remove selected image"
+                                    aria-label="Remove selected media"
+                                    disabled={loading}
                                 >
                                     ×
                                 </button>
@@ -221,7 +275,7 @@ function UploadFile({ onClose, onPostSuccess }) {
 
                         {file && (
                             <div className="upload-file-info">
-                                <span>📎</span>
+                                <span>{isVideo ? "🎬" : "🖼️"}</span>
 
                                 <span className="upload-file-name">
                                     {file.name}
@@ -231,6 +285,7 @@ function UploadFile({ onClose, onPostSuccess }) {
                                     type="button"
                                     onClick={removeFile}
                                     className="upload-clear-file"
+                                    disabled={loading}
                                 >
                                     Remove
                                 </button>
@@ -251,8 +306,9 @@ function UploadFile({ onClose, onPostSuccess }) {
                                 id="post-file"
                                 className="upload-file-input"
                                 type="file"
-                                accept="image/*"
+                                accept="image/*,video/mp4,video/webm,video/quicktime"
                                 onChange={handleFileChange}
+                                disabled={loading}
                             />
 
                             <button
@@ -266,6 +322,10 @@ function UploadFile({ onClose, onPostSuccess }) {
                                 {loading ? "Posting..." : "Post"}
                             </button>
                         </div>
+
+                        <p className="upload-media-hint">
+                            Images up to 10 MB · Videos up to 100 MB
+                        </p>
 
                         {message && (
                             <p

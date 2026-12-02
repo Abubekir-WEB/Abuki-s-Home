@@ -1,0 +1,260 @@
+/* ===========================================================
+   SignUp page styles — Twitter / X look, light mode
+   Drop this file next to SignUp.jsx and keep: import "./SignUp.css";
+   =========================================================== */
+
+:root {
+  --signup-bg: #ffffff;
+  --signup-card: #ffffff;
+  --signup-ink: #0f1419;
+  --signup-muted: #536471;
+  --signup-line: #cfd9de;
+  --signup-line-hover: #aab8c2;
+  --signup-accent: #1d9bf0;
+  --signup-accent-hover: #1a8cd8;
+  --signup-accent-soft: rgba(29, 155, 240, 0.1);
+  --signup-error-bg: #fef1f1;
+  --signup-error-ink: #b42318;
+  --signup-radius: 16px;
+  --signup-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Page ---------- */
+.signup-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font-family: var(--signup-font-body);
+  color: var(--signup-ink);
+  background: var(--signup-bg);
+}
+
+/* ---------- Card ---------- */
+.signup-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px 32px 28px;
+  background: var(--signup-card);
+  border: 1px solid var(--signup-line);
+  border-radius: var(--signup-radius);
+  animation: signup-rise 0.4s ease both;
+}
+
+@keyframes signup-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* bird badge */
+.signup-badge {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 40px;
+  margin: 0 auto 16px;
+  border-radius: 4px;
+  background: var(--signup-accent);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.signup-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.signup-title span {
+  color: var(--signup-accent);
+}
+
+.signup-subtitle {
+  margin: 0 0 28px;
+  text-align: center;
+  color: var(--signup-muted);
+  font-size: 15px;
+}
+
+/* ---------- Form ---------- */
+.signup-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* first + last name side by side */
+.signup-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.signup-label {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--signup-muted);
+}
+
+.signup-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--signup-ink);
+  background: #ffffff;
+  border: 1px solid var(--signup-line);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.signup-input::placeholder {
+  color: #8899a6;
+}
+
+.signup-input:hover {
+  border-color: var(--signup-line-hover);
+}
+
+.signup-input:focus {
+  border-color: var(--signup-accent);
+  box-shadow: 0 0 0 1px var(--signup-accent);
+}
+
+/* ---------- Error ---------- */
+.signup-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--signup-error-ink);
+  background: var(--signup-error-bg);
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  animation: signup-shake 0.35s ease;
+}
+
+.signup-error::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--signup-error-ink);
+  border-radius: 50%;
+}
+
+@keyframes signup-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}
+
+/* ---------- Button (X-style pill) ---------- */
+.signup-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 13px 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--signup-accent);
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.signup-button:hover:not(:disabled) {
+  background: var(--signup-accent-hover);
+}
+
+.signup-button:active:not(:disabled) {
+  background: #1779bf;
+}
+
+.signup-button:focus-visible {
+  outline: 2px solid var(--signup-accent);
+  outline-offset: 2px;
+}
+
+.signup-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* spinner shown while loading */
+.signup-button:disabled::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: signup-spin 0.7s linear infinite;
+}
+
+@keyframes signup-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Footer ---------- */
+.signup-footer {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--signup-muted);
+  border-top: 1px solid var(--signup-line);
+}
+
+.signup-footer a {
+  color: var(--signup-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.signup-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 32px 20px 24px;
+    border: none;
+  }
+  .signup-title {
+    font-size: 24px;
+  }
+  .signup-name-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-card,
+  .signup-error,
+  .signup-button:disabled::before {
+    animation: none;
+  }
+}

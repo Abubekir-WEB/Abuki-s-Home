@@ -1,0 +1,249 @@
+/* ===========================================================
+   Login page styles — Twitter / X look, light mode
+   Drop this file next to Login.jsx and keep: import "./Login.css";
+   =========================================================== */
+
+:root {
+  --login-bg: #ffffff;
+  --login-card: #ffffff;
+  --login-ink: #0f1419;
+  --login-muted: #536471;
+  --login-line: #cfd9de;
+  --login-line-hover: #aab8c2;
+  --login-accent: #1d9bf0;
+  --login-accent-hover: #1a8cd8;
+  --login-accent-soft: rgba(29, 155, 240, 0.1);
+  --login-error-bg: #fef1f1;
+  --login-error-ink: #b42318;
+  --login-radius: 16px;
+  --login-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Page ---------- */
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font-family: var(--login-font-body);
+  color: var(--login-ink);
+  background: var(--login-bg);
+}
+
+/* ---------- Card ---------- */
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px 32px 28px;
+  background: var(--login-card);
+  border: 1px solid var(--login-line);
+  border-radius: var(--login-radius);
+  animation: login-rise 0.4s ease both;
+}
+
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* bird badge */
+.login-badge {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 40px;
+  margin: 0 auto 16px;
+  border-radius: 4px;
+  background: var(--login-accent);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.login-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.login-title span {
+  color: var(--login-accent);
+}
+
+.login-subtitle {
+  margin: 0 0 28px;
+  text-align: center;
+  color: var(--login-muted);
+  font-size: 15px;
+}
+
+/* ---------- Form ---------- */
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-label {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--login-muted);
+}
+
+.login-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--login-ink);
+  background: #ffffff;
+  border: 1px solid var(--login-line);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-input::placeholder {
+  color: #8899a6;
+}
+
+.login-input:hover {
+  border-color: var(--login-line-hover);
+}
+
+.login-input:focus {
+  border-color: var(--login-accent);
+  box-shadow: 0 0 0 1px var(--login-accent);
+}
+
+/* ---------- Error ---------- */
+.login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--login-error-ink);
+  background: var(--login-error-bg);
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  animation: login-shake 0.35s ease;
+}
+
+.login-error::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--login-error-ink);
+  border-radius: 50%;
+}
+
+@keyframes login-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}
+
+/* ---------- Button (X-style pill) ---------- */
+.login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 13px 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--login-accent);
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.login-button:hover:not(:disabled) {
+  background: var(--login-accent-hover);
+}
+
+.login-button:active:not(:disabled) {
+  background: #1779bf;
+}
+
+.login-button:focus-visible {
+  outline: 2px solid var(--login-accent);
+  outline-offset: 2px;
+}
+
+.login-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* spinner shown while loading */
+.login-button:disabled::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+}
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Footer ---------- */
+.login-footer {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--login-muted);
+  border-top: 1px solid var(--login-line);
+}
+
+.login-footer a {
+  color: var(--login-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 20px 24px;
+    border: none;
+  }
+  .login-title {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card,
+  .login-error,
+  .login-button:disabled::before {
+    animation: none;
+  }
+}

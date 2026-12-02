@@ -1,44 +1,69 @@
 import connection from '../db/dbConnection.js';
 
 export default function uploadfile(req, res) {
-    try {
-        const { text } = req.body;
-        const filePath = req.file?.path;
+    const text = String(req.body.text || "").trim();
+    const filePath = req.file?.path || null;
+    const userid = Number(req.user?.id);
 
-        const userid =
-            req.user?.id ||
-            req.user?.userid ||
-            req.user?.userId ||
-            req.user?._id;
+    // Validate authenticated user.
+    if (!Number.isSafeInteger(userid) || userid <= 0) {
+        return res.status(401).json({
+            success: false,
+            message: "Authentication required"
+        });
+    }
 
-        if (!filePath || !userid) {
+    // Require either text or media.
+    if (!text && !filePath) {
+        return res.status(400).json({
+            success: false,
+            message: "Please write something or select media"
+        });
+    }
+
+    // Determine media type.
+    let mediaType = null;
+
+    if (req.file) {
+        if (req.file.mimetype.startsWith("image/")) {
+            mediaType = "image";
+        } else if (req.file.mimetype.startsWith("video/")) {
+            mediaType = "video";
+        } else {
             return res.status(400).json({
-                error: "File or user ID is missing"
+                success: false,
+                message: "Unsupported media type"
             });
         }
+    }
 
-        const query = `
-            INSERT INTO userpost (postPicture, postText, userid)
-            VALUES (?, ?, ?)
-        `;
+    const query = `
+        INSERT INTO userpost
+            (postPicture, postText, userid, mediaType)
+        VALUES (?, ?, ?, ?)
+    `;
 
-        connection.query(query, [filePath, text, userid], (err, result) => {
+    connection.query(
+        query,
+        [filePath, text || null, userid, mediaType],
+        (err, result) => {
             if (err) {
-                console.error(err);
+                console.error("Post upload database error:", err);
+
                 return res.status(500).json({
-                    error: err.sqlMessage || "Database Error"
+                    success: false,
+                    message: "Failed to save your post"
                 });
             }
 
             return res.status(201).json({
-                message: "File uploaded successfully",
-                postId: result.insertId
+                success: true,
+                message: "Post uploaded successfully",
+                postId: result.insertId,
+                mediaType
             });
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: "Server Error" });
-    }
+        }
+    );
 }
 
 export function getFile(req, res) {

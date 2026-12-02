@@ -1,715 +1,572 @@
-/* ==========================================================================
-   Posts.css — Apple Feed & Social Experience (iOS & macOS Design)
-   Tailored for Posts.jsx with Apple typography, frosted glass & vibrant accents
-   ========================================================================== */
+/* ===========================================================
+   Posts (home feed) styles — Twitter / X look, light mode
+   Matches the class names in Posts.jsx.
+   Everything is scoped to .posts-page so it won't clash
+   with TrendingDetails.css or your other pages.
+   =========================================================== */
 
-/* --------------------------------------------------------------------------
-   Root Variables & Color Tokens (Apple System Palette)
-   -------------------------------------------------------------------------- */
-:root {
-  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --apple-font-rounded: -apple-system, BlinkMacSystemFont, "SF Pro Rounded",
-    system-ui, sans-serif;
-
-  /* Light Theme */
-  --feed-bg: #f5f5f7;
-  --card-bg: #ffffff;
-  --card-border: rgba(0, 0, 0, 0.06);
-  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
-  --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
-
-  --text-primary: #1d1d1f;
-  --text-secondary: #86868b;
-  --text-tertiary: #a1a1a6;
-
-  --accent-blue: #0071e3;
-  --accent-blue-hover: #0077ed;
-  --accent-blue-subtle: rgba(0, 113, 227, 0.1);
-  --accent-red: #ff3b30;
-  --accent-red-subtle: rgba(255, 59, 48, 0.1);
-
-  --header-bg: rgba(255, 255, 255, 0.82);
-  --nav-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --hairline: rgba(0, 0, 0, 0.08);
-
-  --news-card-bg: #fafafc;
-  --news-tag-bg: rgba(0, 113, 227, 0.08);
-  --news-tag-text: #0071e3;
-
-  --avatar-fallback-bg: linear-gradient(135deg, #0071e3, #42a5f5);
-  --avatar-fallback-text: #ffffff;
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-full: 9999px;
-
-  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --feed-bg: #000000;
-    --card-bg: #1c1c1e;
-    --card-border: rgba(255, 255, 255, 0.08);
-    --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    --card-hover-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
-
-    --text-primary: #f5f5f7;
-    --text-secondary: #98989d;
-    --text-tertiary: #636366;
-
-    --accent-blue: #2997ff;
-    --accent-blue-hover: #47a6ff;
-    --accent-blue-subtle: rgba(41, 151, 255, 0.15);
-
-    --header-bg: rgba(28, 28, 30, 0.78);
-    --nav-bg: rgba(28, 28, 30, 0.82);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --hairline: rgba(255, 255, 255, 0.1);
-
-    --news-card-bg: #242426;
-    --news-tag-bg: rgba(41, 151, 255, 0.15);
-    --news-tag-text: #2997ff;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Global Layout & Feed Shell
-   -------------------------------------------------------------------------- */
 .posts-page {
-  font-family: var(--apple-font);
-  background-color: var(--feed-bg);
-  color: var(--text-primary);
+  --p-bg: #ffffff;
+  --p-ink: #0f1419;
+  --p-muted: #536471;
+  --p-line: #eff3f4;
+  --p-line-strong: #cfd9de;
+  --p-accent: #1d9bf0;
+  --p-accent-hover: #1a8cd8;
+  --p-accent-soft: rgba(29, 155, 240, 0.1);
+  --p-like: #f91880;
+  --p-like-soft: rgba(249, 24, 128, 0.1);
+  --p-reply: #1d9bf0;
+  --p-hover: rgba(15, 20, 25, 0.03);
+  --p-card-bg: #f7f9f9;
+  --p-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
   min-height: 100vh;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  position: relative;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  padding-bottom: calc(88px + env(safe-area-inset-bottom, 20px));
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--p-font);
+  border-left: 1px solid var(--p-line);
+  border-right: 1px solid var(--p-line);
+  box-sizing: border-box;
 }
 
-/* --------------------------------------------------------------------------
-   Sticky Top Apple Header
-   -------------------------------------------------------------------------- */
+.posts-page *,
+.posts-page *::before,
+.posts-page *::after {
+  box-sizing: border-box;
+}
+
+/* Inside AppLayout the main column already draws the side borders */
+.app-main-content > .posts-page {
+  max-width: none;
+  border-left: none;
+  border-right: none;
+}
+
+/* ---------- Sticky header ---------- */
 .posts-header {
   position: sticky;
   top: 0;
-  z-index: 40;
-  width: 100%;
+  z-index: 20;
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: 14px 20px;
-  background: var(--header-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-bottom: 0.5px solid var(--hairline);
-  transition: all 0.3s var(--ease-apple);
+  min-height: 53px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .posts-header h1 {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--text-primary);
-  background: linear-gradient(180deg, var(--text-primary) 0%, var(--text-secondary) 180%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: -0.01em;
 }
 
-/* --------------------------------------------------------------------------
-   Segmented Navigation Tabs ("For you" / "Following")
-   -------------------------------------------------------------------------- */
+/* ---------- Feed tabs ("For you" / "Following") ---------- */
 .posts-tabs {
   position: sticky;
-  top: 54px;
-  z-index: 35;
-  width: 100%;
-  max-width: 620px;
+  top: 53px;
+  z-index: 19;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 10px 16px;
-  background: var(--header-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 0.5px solid var(--hairline);
-  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--p-line);
 }
 
 .posts-tabs .tab {
-  flex: 1;
-  max-width: 200px;
-  text-align: center;
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  font-size: 0.925rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.25s var(--ease-apple);
-  user-select: none;
   position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 53px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--p-muted);
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
 .posts-tabs .tab:hover {
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(15, 20, 25, 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  .posts-tabs .tab:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
+/* Make the Link fill the whole tab so the full area is clickable */
+.posts-tabs .tab a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 53px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .posts-tabs .tab.active {
-  color: var(--text-primary);
-  background: var(--card-bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0.5px 2px rgba(0, 0, 0, 0.04);
+  font-weight: 700;
+  color: var(--p-ink);
 }
 
-.posts-tabs .tab a {
-  color: inherit;
-  text-decoration: none;
-  display: block;
-  width: 100%;
-}
-
-/* --------------------------------------------------------------------------
-   Main Feed Container
-   -------------------------------------------------------------------------- */
-.posts-container {
-  width: 100%;
-  max-width: 620px;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-}
-
-/* --------------------------------------------------------------------------
-   Post Card Component
-   -------------------------------------------------------------------------- */
-.post-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow);
-  padding: 18px;
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  transition: transform 0.22s var(--ease-apple), box-shadow 0.22s var(--ease-apple), border-color 0.22s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.post-card:hover {
-  transform: translateY(-1.5px);
-  box-shadow: var(--card-hover-shadow);
-}
-
-/* View tracker helper element */
-.post-view-tracker {
+/* Blue underline under the active tab */
+.posts-tabs .tab.active::after {
+  content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  z-index: -1;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 4px;
+  background: var(--p-accent);
+  border-radius: 9999px;
 }
 
-/* Author Link & Avatar */
-.post-author-link {
-  text-decoration: none;
-  color: inherit;
-  flex-shrink: 0;
-  display: inline-block;
-  transition: opacity 0.2s ease;
+/* ---------- Feed ---------- */
+.posts-container {
+  flex: 1;
+  display: block;
+  padding-bottom: 8px;
 }
 
-.post-author-link:hover {
-  opacity: 0.85;
-}
-
-.post-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  background: var(--avatar-fallback-bg);
+/* ---------- Post card ---------- */
+.posts-page .post-card {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  border: 1.5px solid var(--card-bg);
-  flex-shrink: 0;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 0;
+  background: var(--p-bg);
+  border: none;
+  border-bottom: 1px solid var(--p-line);
+  border-radius: 0;
+  box-shadow: none;
+  transition: background 0.15s;
 }
 
-.post-avatar img {
+.posts-page .post-card:hover {
+  background: var(--p-hover);
+}
+
+/* View tracker: stretch over the whole post so the
+   "50% visible" check measures the real post size. */
+.posts-page .post-view-tracker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.posts-page .post-author-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.posts-page .post-author-link:hover h3 {
+  text-decoration: underline;
+}
+
+/* Avatar */
+.posts-page .post-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--p-accent);
+  border-radius: 50%;
+  transition: filter 0.15s;
+}
+
+.posts-page .post-avatar:hover {
+  filter: brightness(0.9);
+}
+
+.posts-page .post-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.post-avatar span {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--avatar-fallback-text);
-  text-transform: uppercase;
-  font-family: var(--apple-font-rounded);
-}
-
-/* Post Body Structure */
-.post-body {
+/* Body */
+.posts-page .post-body {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
-/* Post Header / Meta */
-.post-card-header {
+.posts-page .post-card-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
 }
 
-.post-author-info {
+.posts-page .post-author-info {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 8px;
+  gap: 4px;
+  min-width: 0;
 }
 
-.post-author-info h3 {
+.posts-page .post-author-info h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.post-author-info h3:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-}
-
-.post-handle {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* Post Text Content */
-.post-content {
-  font-size: 0.98rem;
-  line-height: 1.52;
-  color: var(--text-primary);
-  word-break: break-word;
-  white-space: pre-wrap;
-  letter-spacing: -0.01em;
-}
-
-/* Post Image */
-.post-image {
-  width: 100%;
-  max-height: 480px;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-border);
-  background-color: rgba(0, 0, 0, 0.02);
-  margin-top: 4px;
-  transition: transform 0.3s var(--ease-apple);
-  cursor: pointer;
-}
-
-.post-image:hover {
-  filter: brightness(0.98);
-}
-
-/* --------------------------------------------------------------------------
-   Post Action Buttons (Like, Comment, View Count)
-   -------------------------------------------------------------------------- */
-.post-actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding-top: 8px;
-  margin-top: 4px;
-  border-top: 0.5px solid var(--hairline);
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-}
-
-.post-actions button,
-.post-actions > div,
-.post-actions .comment-btn,
-.post-actions .like-btn {
-  background: transparent;
-  border: none;
-  padding: 6px 10px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.post-actions button:hover,
-.post-actions .comment-btn:hover {
-  color: var(--accent-blue);
-  background: var(--accent-blue-subtle);
-}
-
-.post-actions .like-btn:hover,
-.post-actions button[class*="like"]:hover {
-  color: var(--accent-red);
-  background: var(--accent-red-subtle);
-}
-
-/* View Counter Badge */
-.post-view-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: var(--text-tertiary);
-  margin-left: auto;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.03);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-@media (prefers-color-scheme: dark) {
-  .post-view-count {
-    background: rgba(255, 255, 255, 0.06);
-  }
-}
-
-.post-view-count span:first-child {
-  font-size: 0.95rem;
-  opacity: 0.8;
-}
-
-/* --------------------------------------------------------------------------
-   Apple News Editorial Card Component
-   -------------------------------------------------------------------------- */
-.news-card {
-  background: var(--news-card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
+  line-height: 20px;
+  color: var(--p-ink);
+  white-space: nowrap;
   overflow: hidden;
-  box-shadow: var(--card-shadow);
-  display: flex;
-  flex-direction: column;
-  transition: all 0.25s var(--ease-apple);
-  position: relative;
+  text-overflow: ellipsis;
 }
 
-.news-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-hover-shadow);
+.posts-page .post-handle {
+  font-size: 15px;
+  color: var(--p-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.news-card-label {
-  padding: 12px 18px 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--news-tag-text);
+.posts-page .post-content {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--p-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.posts-page .post-image {
+  display: block;
+  width: 100%;
+  max-height: 510px;
+  margin-top: 12px;
+  object-fit: cover;
+  background: var(--p-card-bg);
+  border: 1px solid var(--p-line-strong);
+  border-radius: 16px;
+}
+
+/* ---------- Action row (comment / like / views) ---------- */
+.posts-page .post-actions {
+  position: relative; /* sits above the view tracker */
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  max-width: 425px;
+  margin-top: 8px;
+  margin-left: -8px;
+  font-size: 13px;
+  color: var(--p-muted);
 }
 
-.news-card-label span:first-child {
-  font-size: 0.95rem;
-}
-
-.news-image {
-  width: 100%;
-  max-height: 240px;
-  object-fit: cover;
-  display: block;
-}
-
-.news-content {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.news-content h3 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.news-content p {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.news-content small {
-  font-size: 0.78rem;
-  color: var(--text-tertiary);
-  margin-top: 4px;
-}
-
-.news-content a {
-  align-self: flex-start;
-  margin-top: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--accent-blue);
-  text-decoration: none;
+.posts-page .post-actions button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.news-content a:hover {
-  text-decoration: underline;
-  opacity: 0.9;
-  transform: translateX(2px);
-}
-
-/* --------------------------------------------------------------------------
-   Empty & Loading States
-   -------------------------------------------------------------------------- */
-.posts-empty {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  padding: 42px 24px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  box-shadow: var(--card-shadow);
-}
-
-.posts-empty h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.posts-empty p {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  max-width: 320px;
-  line-height: 1.5;
-}
-
-.posts-empty button {
-  margin-top: 8px;
-  background: var(--accent-blue);
-  color: #ffffff;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--p-muted);
+  background: transparent;
   border: none;
-  padding: 10px 22px;
-  border-radius: var(--radius-full);
-  font-size: 0.92rem;
-  font-weight: 600;
-  font-family: inherit;
+  border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+  transition: color 0.15s, background 0.15s;
 }
 
-.posts-empty button:hover {
-  background: var(--accent-blue-hover);
-  transform: scale(1.02);
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+/* Comment (1st item) → blue */
+.posts-page .post-actions > :nth-child(1) button:hover,
+.posts-page .post-actions > button:nth-child(1):hover {
+  color: var(--p-reply);
+  background: var(--p-accent-soft);
 }
 
-.posts-empty button:active {
-  transform: scale(0.98);
+/* Like (2nd item) → pink */
+.posts-page .post-actions > :nth-child(2) button:hover,
+.posts-page .post-actions > button:nth-child(2):hover {
+  color: var(--p-like);
+  background: var(--p-like-soft);
 }
 
-/* --------------------------------------------------------------------------
-   Floating iOS Bottom Navigation Dock
-   -------------------------------------------------------------------------- */
+.posts-page .post-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  cursor: default;
+  transition: color 0.15s, background 0.15s;
+}
+
+.posts-page .post-view-count:hover {
+  color: var(--p-accent);
+  background: var(--p-accent-soft);
+}
+
+/* ---------- News card (shown after every 5 posts) ---------- */
+.posts-page .news-card {
+  margin: 12px 16px;
+  overflow: hidden;
+  background: var(--p-bg);
+  border: 1px solid var(--p-line-strong);
+  border-radius: 16px;
+  transition: background 0.15s;
+}
+
+.posts-page .news-card:hover {
+  background: var(--p-hover);
+}
+
+.posts-page .news-card-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-muted);
+}
+
+.posts-page .news-card-label span:last-child {
+  font-weight: 400;
+}
+
+.posts-page .news-image {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  margin-top: 12px;
+  object-fit: cover;
+  background: var(--p-card-bg);
+  border-top: 1px solid var(--p-line);
+  border-bottom: 1px solid var(--p-line);
+}
+
+.posts-page .news-content {
+  padding: 12px 16px 14px;
+}
+
+.posts-page .news-content h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--p-ink);
+}
+
+.posts-page .news-content p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--p-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.posts-page .news-content small {
+  display: block;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.posts-page .news-content a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--p-accent);
+  text-decoration: none;
+}
+
+.posts-page .news-content a:hover {
+  text-decoration: underline;
+}
+
+/* News cards inside the empty state shouldn't double the side margin */
+.posts-page .posts-empty .news-card {
+  margin: 16px 0 0;
+  text-align: left;
+}
+
+/* ---------- Loading / error / empty states ---------- */
+.posts-page .posts-empty {
+  padding: 40px 32px;
+  text-align: center;
+  color: var(--p-muted);
+}
+
+.posts-page .posts-empty h2 {
+  margin: 0 0 8px;
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+  color: var(--p-ink);
+}
+
+.posts-page .posts-empty p {
+  margin: 0 auto;
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.posts-page .posts-empty button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--p-accent);
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.posts-page .posts-empty button:hover {
+  background: var(--p-accent-hover);
+}
+
+/* ---------- Bottom navigation ---------- */
 .posts-navigation {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  width: calc(100% - 32px);
-  max-width: 480px;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 12px;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-  background: var(--nav-bg);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  gap: 4px;
+  min-height: 56px;
+  padding: 4px 8px;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--p-line);
 }
 
-.posts-navigation button {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  display: flex;
+.posts-navigation > button,
+.posts-navigation .nav-notification button {
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 6px 14px;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  gap: 2px;
+  min-width: 64px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--p-ink);
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.2s var(--ease-apple);
-  position: relative;
-  min-width: 58px;
+  transition: background 0.15s, color 0.15s;
 }
 
-.posts-navigation button:hover {
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.04);
+.posts-navigation > button:hover,
+.posts-navigation .nav-notification button:hover {
+  background: rgba(15, 20, 25, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  .posts-navigation button:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.posts-navigation button:active {
-  transform: scale(0.92);
+.posts-navigation button:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
 }
 
 .posts-navigation .nav-icon {
-  font-size: 1.25rem;
+  font-size: 22px;
   line-height: 1;
+}
+
+.posts-navigation .nav-notification {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Elevated Apple "Create Post" Center Button */
-.posts-navigation .create-post-button {
-  background: var(--accent-blue);
-  color: #ffffff !important;
-  border-radius: var(--radius-full);
-  padding: 8px 18px;
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
-  font-weight: 600;
-  transition: all 0.22s var(--ease-apple);
+/* Blue "Post" button in the middle */
+.posts-navigation > button.create-post-button {
+  flex-direction: row;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--p-accent);
+  box-shadow: 0 4px 12px rgba(29, 155, 240, 0.35);
 }
 
-.posts-navigation .create-post-button .nav-icon {
-  font-size: 1.35rem;
+.posts-navigation > button.create-post-button:hover {
+  background: var(--p-accent-hover);
+}
+
+.posts-navigation > button.create-post-button .nav-icon {
+  font-size: 18px;
   font-weight: 700;
 }
 
-.posts-navigation .create-post-button:hover {
-  background: var(--accent-blue-hover) !important;
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.45);
-}
-
-.posts-navigation .create-post-button:active {
-  transform: scale(0.96);
-}
-
-/* Notifications Bell Badge Container */
-.posts-navigation .nav-notification {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.posts-navigation .nav-notification:hover {
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.04);
-}
-
-@media (prefers-color-scheme: dark) {
-  .posts-navigation .nav-notification:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Responsive Design Adjustments
-   -------------------------------------------------------------------------- */
+/* ---------- Small screens ---------- */
 @media (max-width: 640px) {
-  .posts-container {
-    padding: 12px;
-    gap: 12px;
+  .posts-page {
+    border-left: none;
+    border-right: none;
   }
 
-  .post-card {
-    border-radius: var(--radius-md);
-    padding: 14px;
-    gap: 10px;
+  .posts-page .posts-empty h2 {
+    font-size: 24px;
+    line-height: 28px;
   }
 
-  .post-avatar {
-    width: 38px;
-    height: 38px;
-  }
-
-  .news-card {
-    border-radius: var(--radius-md);
-  }
-
-  .posts-navigation {
-    bottom: 12px;
-    width: calc(100% - 24px);
+  .posts-navigation > button,
+  .posts-navigation .nav-notification button {
+    min-width: 0;
     padding: 6px 10px;
   }
+
+  /* On phones show just the "+" on the Post button */
+  .posts-navigation > button.create-post-button {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+
+  .posts-navigation > button.create-post-button span:not(.nav-icon) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posts-page * {
+    transition: none !important;
+  }
+}
+.post-video {
+    display: block;
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    background: #000;
+    border-radius: 12px;
 }

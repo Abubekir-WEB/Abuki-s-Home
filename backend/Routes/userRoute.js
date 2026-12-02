@@ -36,18 +36,47 @@ const router=express.Router();
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/');
+        cb(null, "uploads/");
     },
+
     filename: (req, file, cb) => {
-        cb(null, file.originalname);
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        cb(null, `${randomUUID()}${extension}`);
     }
 });
+function handlePostUpload(req, res, next) {
+    upload.single("file")(req, res, (err) => {
+        if (err instanceof multer.MulterError) {
+            if (err.code === "LIMIT_FILE_SIZE") {
+                return res.status(413).json({
+                    success: false,
+                    message: "Media file must be smaller than 100 MB"
+                });
+            }
+
+            return res.status(400).json({
+                success: false,
+                message: err.message
+            });
+        }
+
+        if (err) {
+            return res.status(400).json({
+                success: false,
+                message: err.message
+            });
+        }
+
+        next();
+    });
+}
 const upload = multer({ storage });
 router.post('/signup',signUp)
 router.get("/trending", middleware, getTrendingTopics);
 router.get("/news", getNews);
 router.post('/login',loginLimiter,Login)
-router.post('/upload',middleware,upload.single('file'),uploadfile)
+router.post("/upload", middleware, handlePostUpload, uploadfile);
 router.get('/getFile',middleware,getFile)
 router.get('/profile/:userid',Profile)
 router.post('/follow',middleware,Follow)
@@ -74,10 +103,10 @@ router.get(
     getTrendingDetails
 );
 router.put(
-  "/profile/picture",
+    "/profile/picture",
     middleware,
-  upload.single("profilePicture"),
-  uploadProfilePicture
+    profileUpload.single("profilePicture"),
+    uploadProfilePicture
 );
 router.get("/recommendations", middleware, getRecommendations);
 

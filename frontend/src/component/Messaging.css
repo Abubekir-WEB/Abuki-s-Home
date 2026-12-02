@@ -1,86 +1,52 @@
-/* ==========================================================================
-   Messaging.css — Apple Messages (macOS & iPadOS Split View)
-   Designed for Messaging.jsx with companion Inbox.css
-   Full Light & Dark mode support (Apple System Palette)
-   ========================================================================== */
+/* Messaging_v3.css
+   Scoped only to Messaging, Chat, and Inbox.
+   Light mode only, fixed window height, no outer border or focus outline.
+   Rename this file to Messaging.css in your project. */
 
-/* ---------- Design Tokens ---------- */
-:root {
-  /* Typography — Apple SF Pro font stack */
+.messaging-page {
+  /* Light-theme tokens are local to Messaging, not global :root. */
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    "SF Compact Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-
-  /* Colors (macOS Sequoia / iOS 18 Light Palette) */
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
   --msg-page-bg: #ececf0;
-  --msg-window-bg: rgba(255, 255, 255, 0.82);
-  --msg-sidebar-bg: rgba(246, 246, 248, 0.78);
-  --msg-conversation-bg: rgba(255, 255, 255, 0.92);
-
+  --msg-window-bg: rgba(255, 255, 255, 0.92);
+  --msg-sidebar-bg: rgba(246, 246, 248, 0.96);
+  --msg-conversation-bg: #ffffff;
   --msg-text-primary: #1d1d1f;
   --msg-text-secondary: #6e6e73;
   --msg-text-tertiary: #86868b;
   --msg-separator: rgba(60, 60, 67, 0.12);
-
   --msg-accent: #007aff;
   --msg-accent-hover: #0068d9;
   --msg-accent-soft: rgba(0, 122, 255, 0.12);
-  --msg-accent-glow: rgba(0, 122, 255, 0.22);
-
   --msg-icon-bg: linear-gradient(180deg, #ffffff 0%, #f2f2f7 100%);
   --msg-icon-border: rgba(60, 60, 67, 0.1);
-
-  /* Geometry & Shadows */
+  --msg-icon-highlight: rgba(255, 255, 255, 0.6);
+  --msg-scrollbar: rgba(142, 142, 147, 0.3);
+  --msg-scrollbar-hover: rgba(142, 142, 147, 0.55);
   --msg-radius-window: 22px;
-  --msg-radius-sidebar: 14px;
   --msg-sidebar-width: 320px;
-  --msg-window-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 20px 60px rgba(0, 0, 0, 0.12);
-
-  /* Apple easing curves */
+  --msg-page-pad-y: 28px;
+  --msg-page-pad-x: 20px;
+  --msg-window-h: 720px;
+  --msg-window-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
   --msg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --msg-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --msg-page-bg: #000000;
-    --msg-window-bg: rgba(28, 28, 30, 0.85);
-    --msg-sidebar-bg: rgba(36, 36, 38, 0.78);
-    --msg-conversation-bg: rgba(22, 22, 24, 0.92);
-
-    --msg-text-primary: #f5f5f7;
-    --msg-text-secondary: #a1a1a6;
-    --msg-text-tertiary: #8e8e93;
-    --msg-separator: rgba(84, 84, 88, 0.35);
-
-    --msg-accent: #0a84ff;
-    --msg-accent-hover: #339aff;
-    --msg-accent-soft: rgba(10, 132, 255, 0.2);
-    --msg-accent-glow: rgba(10, 132, 255, 0.35);
-
-    --msg-icon-bg: linear-gradient(180deg, #323236 0%, #242426 100%);
-    --msg-icon-border: rgba(255, 255, 255, 0.12);
-
-    --msg-window-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 30px 80px rgba(0, 0, 0, 0.7);
-  }
-}
-
-/* ---------- Page Outer Container ---------- */
-.messaging-page {
-  min-height: 100vh;
-  min-height: 100dvh;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 20px;
+  padding: var(--msg-page-pad-y) var(--msg-page-pad-x);
+  padding-top: max(var(--msg-page-pad-y), env(safe-area-inset-top));
+  padding-bottom: max(var(--msg-page-pad-y), env(safe-area-inset-bottom));
   box-sizing: border-box;
+  color-scheme: light;
   font-family: var(--font-system);
   color: var(--msg-text-primary);
-  background:
-    radial-gradient(1200px 700px at 15% -10%, var(--msg-accent-soft), transparent 60%),
-    radial-gradient(900px 500px at 105% 105%, rgba(175, 82, 222, 0.08), transparent 60%),
-    var(--msg-page-bg);
+  background: var(--msg-page-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .messaging-page *,
@@ -89,51 +55,92 @@
   box-sizing: border-box;
 }
 
-/* ---------- macOS App Window Frame ---------- */
-.messaging-layout {
-  width: 100%;
-  max-width: 1140px;
-  height: min(840px, calc(100dvh - 56px));
-  display: flex;
-  background: var(--msg-window-bg);
-  border: 1px solid var(--msg-separator);
-  border-radius: var(--msg-radius-window);
-  box-shadow: var(--msg-window-shadow);
-  overflow: hidden;
-  position: relative;
-  backdrop-filter: saturate(190%) blur(30px);
-  -webkit-backdrop-filter: saturate(190%) blur(30px);
+.messaging-page button,
+.messaging-page input,
+.messaging-page textarea {
+  font: inherit;
+  color: inherit;
 }
 
-/* ---------- Sidebar (Chat / User List) ---------- */
-.messaging-sidebar {
-  width: var(--msg-sidebar-width);
-  min-width: 280px;
-  max-width: 360px;
-  height: 100%;
+/* No blue/black focus outlines inside Messaging, Chat, or Inbox. */
+.messaging-page :focus,
+.messaging-page :focus-visible {
+  outline: none;
+}
+
+/* Fixed-size message window. The rest of the page remains unaffected. */
+.messaging-layout {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  flex-direction: column;
-  background: var(--msg-sidebar-bg);
-  border-right: 1px solid var(--msg-separator);
-  flex-shrink: 0;
+  width: 100%;
+  max-width: 1140px;
+  height: var(--msg-window-h);
+  min-height: 0;
   overflow: hidden;
+  border: 0;
+  border-radius: var(--msg-radius-window);
+  outline: none;
+  background: var(--msg-window-bg);
+  box-shadow: var(--msg-window-shadow);
+}
+
+/* Fixed-width Chat panel. */
+.messaging-sidebar {
   position: relative;
   z-index: 2;
-  transition: width 0.3s var(--msg-ease);
+  display: flex;
+  flex: 0 0 var(--msg-sidebar-width);
+  flex-direction: column;
+  width: var(--msg-sidebar-width);
+  min-width: var(--msg-sidebar-width);
+  max-width: var(--msg-sidebar-width);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid var(--msg-separator);
+  outline: none;
+  background: var(--msg-sidebar-bg);
 }
 
 .messaging-sidebar > * {
+  flex: 1 1 0;
   width: 100%;
-  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Apple-style thin smooth scrollbars */
+/* Inbox fills the remaining fixed window space. */
+.messaging-conversation {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: var(--msg-conversation-bg);
+}
+
+/* Scrollbars stay inside Chat and Inbox. */
+.messaging-sidebar *,
+.messaging-conversation * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--msg-scrollbar) transparent;
+}
+
 .messaging-sidebar ::-webkit-scrollbar,
 .messaging-conversation ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 .messaging-sidebar ::-webkit-scrollbar-track,
@@ -143,163 +150,176 @@
 
 .messaging-sidebar ::-webkit-scrollbar-thumb,
 .messaging-conversation ::-webkit-scrollbar-thumb {
-  background: rgba(142, 142, 147, 0.3);
+  border: 2px solid transparent;
   border-radius: 999px;
-  border: 1px solid transparent;
+  background: var(--msg-scrollbar);
   background-clip: padding-box;
 }
 
 .messaging-sidebar ::-webkit-scrollbar-thumb:hover,
 .messaging-conversation ::-webkit-scrollbar-thumb:hover {
-  background: rgba(142, 142, 147, 0.55);
+  background: var(--msg-scrollbar-hover);
   background-clip: padding-box;
 }
 
-.messaging-sidebar button,
-.messaging-sidebar input {
-  font-family: inherit;
-}
-
-/* ---------- Conversation Area ---------- */
-.messaging-conversation {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--msg-conversation-bg);
-  position: relative;
-  overflow: hidden;
-}
-
-/* ---------- Empty State (Conversation Placeholder) ---------- */
+/* Empty conversation state. */
 .conversation-placeholder {
-  flex: 1;
-  width: 100%;
-  height: 100%;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 0;
   padding: 36px 24px;
   text-align: center;
   user-select: none;
 }
 
 .placeholder-icon {
+  display: grid;
+  place-items: center;
   width: 76px;
   height: 76px;
   margin-bottom: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 1px solid var(--msg-icon-border);
   border-radius: 20px;
   background: var(--msg-icon-bg);
-  border: 1px solid var(--msg-icon-border);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 8px 24px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    inset 0 1px 0 var(--msg-icon-highlight);
   color: var(--msg-accent);
   font-size: 34px;
   line-height: 1;
-  transition: transform 0.25s var(--msg-ease-bounce), box-shadow 0.25s var(--msg-ease);
-}
-
-.conversation-placeholder:hover .placeholder-icon {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 14px 28px var(--msg-accent-glow);
+  transition: transform 0.25s var(--msg-ease-bounce);
 }
 
 .conversation-placeholder h2 {
   margin: 0 0 8px;
+  color: var(--msg-text-primary);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.024em;
-  color: var(--msg-text-primary);
   line-height: 1.25;
 }
 
 .conversation-placeholder p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.45;
-  letter-spacing: -0.012em;
-  color: var(--msg-text-secondary);
   max-width: 290px;
+  margin: 0;
+  color: var(--msg-text-secondary);
+  font-size: 14.5px;
+  letter-spacing: -0.012em;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
-/* ---------- Seamless Inbox.jsx Nested Integration Overrides ---------- */
-.messaging-conversation .inbox-page {
-  min-height: 100% !important;
-  height: 100% !important;
-  padding: 0 !important;
-  background: transparent !important;
-  display: flex !important;
-  align-items: stretch !important;
-  justify-content: stretch !important;
+/* Inbox is constrained to the fixed conversation panel. */
+.messaging-layout .messaging-conversation .inbox-page {
+  display: flex;
+  flex: 1 1 0;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: var(--msg-conversation-bg);
 }
 
-.messaging-conversation .inbox-container {
-  width: 100% !important;
-  max-width: none !important;
-  height: 100% !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
+.messaging-layout .messaging-conversation .inbox-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--msg-conversation-bg);
+  box-shadow: none;
 }
 
-.messaging-conversation .inbox-header {
-  border-radius: 0 !important;
-  background: var(--msg-conversation-bg) !important;
+.messaging-layout .messaging-conversation .inbox-header,
+.messaging-layout .messaging-conversation .inbox-form {
+  flex: 0 0 auto;
+  border-radius: 0;
+  background: #ffffff;
 }
 
-.messaging-conversation .inbox-form {
-  border-radius: 0 !important;
-  background: var(--msg-conversation-bg) !important;
+.messaging-layout .messaging-conversation .inbox-messages {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* ---------- Responsive Breakpoints (Tablets & Phones) ---------- */
+/* Keep the component width usable without changing its fixed height. */
 @media (max-width: 860px) {
-  :root {
+  .messaging-page {
     --msg-sidebar-width: 280px;
+    --msg-page-pad-y: 16px;
+    --msg-page-pad-x: 16px;
+    --msg-radius-window: 18px;
   }
 
   .messaging-layout {
     max-width: 100%;
-    height: min(840px, calc(100dvh - 32px));
-    border-radius: 18px;
   }
 }
 
 @media (max-width: 680px) {
   .messaging-page {
+    --msg-sidebar-width: 100%;
     padding: 0;
     align-items: stretch;
   }
 
   .messaging-layout {
-    height: 100dvh;
-    border: none;
+    height: var(--msg-window-h);
     border-radius: 0;
     box-shadow: none;
   }
 
-  .messaging-layout:has(.messaging-conversation:not(:empty):not(:has(.conversation-placeholder))) .messaging-sidebar {
-    display: none;
+  .messaging-sidebar {
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding-top: env(safe-area-inset-top);
+    border-right: 0;
+  }
+
+  .messaging-conversation {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .messaging-layout:has(.conversation-placeholder) .messaging-conversation {
     display: none;
   }
 
-  .messaging-sidebar {
-    width: 100%;
-    max-width: none;
-    border-right: none;
+  .messaging-layout:has(.inbox-page) .messaging-sidebar {
+    display: none;
+  }
+
+  .messaging-layout[data-open="true"] .messaging-sidebar {
+    display: none;
+  }
+
+  .messaging-layout[data-open="false"] .messaging-conversation {
+    display: none;
   }
 
   .conversation-placeholder {
@@ -317,7 +337,16 @@
   }
 
   .conversation-placeholder p {
-    font-size: 14px;
     max-width: 260px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messaging-page *,
+  .messaging-page *::before,
+  .messaging-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

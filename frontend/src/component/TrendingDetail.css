@@ -1,167 +1,459 @@
-
-/* =================================
-   TRENDING DETAILS PAGE
-================================= */
+/* TrendingDetail.css
+   Scoped only to TrendingDetails and the post cards inside it.
+   Light mode only, fixed 720px height, no outer outline.
+   The header and topic information stay fixed; only the feed scrolls. */
 
 .trending-details-page {
-    width: 100%;
-    max-width: 720px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: #ffffff;
-    border-left: 1px solid #f0f0f0;
-    border-right: 1px solid #f0f0f0;
+  --trending-height: 720px;
+  --trending-bg: #f5f5f7;
+  --trending-surface: #ffffff;
+  --trending-surface-soft: #fafafc;
+  --trending-text: #1d1d1f;
+  --trending-muted: #6e6e73;
+  --trending-subtle: #86868b;
+  --trending-divider: rgba(60, 60, 67, 0.12);
+  --trending-accent: #007aff;
+  --trending-accent-hover: #0068d9;
+  --trending-accent-soft: rgba(0, 122, 255, 0.1);
+  --trending-danger: #b42318;
+  --trending-scrollbar: rgba(142, 142, 147, 0.35);
+
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 32px);
+  max-width: 760px;
+  height: var(--trending-height);
+  min-width: 0;
+  min-height: 0;
+  margin: 24px auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  outline: none;
+  background: var(--trending-surface);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+  color: var(--trending-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* =================================
-   PAGE HEADER
-================================= */
-
-.trending-details-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 22px;
-
-    position: sticky;
-    top: 0;
-    z-index: 10;
-
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #f0f0f0;
+.trending-details-page *,
+.trending-details-page *::before,
+.trending-details-page *::after {
+  box-sizing: border-box;
 }
 
-.trending-details-header h1 {
-    margin: 0;
-    color: #111827;
-    font-size: 21px;
-    font-weight: 750;
+.trending-details-page button,
+.trending-details-page input,
+.trending-details-page textarea {
+  color: inherit;
+  font: inherit;
 }
 
-.trending-details-header p {
-    margin: 3px 0 0;
-    color: #9ca3af;
-    font-size: 12px;
+/* Fixed header: no outer border or outline. */
+.trending-details-page .trending-details-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 22px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--trending-divider);
+  outline: none;
+  background: var(--trending-surface);
 }
 
-.trending-back-button {
-    width: 38px;
-    height: 38px;
-    border: none;
-    border-radius: 50%;
-
-    background: transparent;
-    color: #374151;
-
-    font-size: 25px;
-    cursor: pointer;
-    transition: background 0.2s ease;
+.trending-details-page .trending-details-header > div {
+  min-width: 0;
 }
 
-.trending-back-button:hover {
-    background: #f3f4f6;
+.trending-details-page .trending-details-header h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--trending-text);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* =================================
-   TOPIC INFORMATION
-================================= */
-
-.trending-details-info {
-    padding: 28px 24px;
-    background: linear-gradient(135deg, #eff6ff, #ffffff);
-    border-bottom: 1px solid #e5e7eb;
+.trending-details-page .trending-details-header p {
+  margin: 4px 0 0;
+  color: var(--trending-muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.trending-details-label {
-    color: #2563eb;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+.trending-details-page .trending-back-button {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: var(--trending-surface-soft);
+  color: var(--trending-text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-.trending-details-info h2 {
-    margin: 10px 0 7px;
-    color: #111827;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -0.7px;
-    overflow-wrap: anywhere;
+.trending-details-page .trending-back-button:hover {
+  background: var(--trending-accent-soft);
+  color: var(--trending-accent);
 }
 
-.trending-details-info p {
-    margin: 0;
-    color: #6b7280;
-    font-size: 13px;
-    line-height: 1.6;
+/* Keep keyboard focus visible; only the outer containers lose outlines. */
+.trending-details-page .trending-back-button:focus-visible,
+.trending-details-page .trending-details-message button:focus-visible,
+.trending-details-page .post-author-link:focus-visible {
+  outline: 2px solid var(--trending-accent);
+  outline-offset: 3px;
 }
 
-/* =================================
-   POSTS
-================================= */
-
-.trending-details-feed {
-    width: 100%;
+/* Fixed topic information. */
+.trending-details-page .trending-details-info {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 18px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--trending-divider);
+  outline: none;
+  background: var(--trending-surface-soft);
 }
 
-.trending-details-feed .post-card {
-    border-bottom: 1px solid #f0f0f0;
+.trending-details-page .trending-details-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--trending-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-/* =================================
-   LOADING / EMPTY / ERROR
-================================= */
-
-.trending-details-message {
-    padding: 55px 20px;
-    text-align: center;
-    color: #6b7280;
-    font-size: 14px;
+.trending-details-page .trending-details-info h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--trending-text);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  line-height: 1.35;
 }
 
-.trending-details-message h3 {
-    margin: 0 0 8px;
-    color: #111827;
+.trending-details-page .trending-details-info p {
+  margin: 6px 0 0;
+  color: var(--trending-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.trending-details-message p {
-    line-height: 1.6;
+/* This is the only scrolling region in the fixed-height component. */
+.trending-details-page .trending-details-feed {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--trending-scrollbar) transparent;
+  background: var(--trending-bg);
 }
 
-.trending-details-message button {
-    margin-top: 12px;
-    padding: 9px 20px;
-    border: none;
-    border-radius: 20px;
-    background: #2563eb;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
+.trending-details-page .trending-details-feed::-webkit-scrollbar {
+  width: 8px;
 }
 
-.trending-details-message button:hover {
-    background: #1d4ed8;
+.trending-details-page .trending-details-feed::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* =================================
-   MOBILE
-================================= */
+.trending-details-page .trending-details-feed::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--trending-scrollbar);
+  background-clip: padding-box;
+}
 
-@media (max-width: 700px) {
-    .trending-details-page {
-        border: none;
-    }
+/* Loading, error, and empty states remain inside the scrolling feed. */
+.trending-details-page .trending-details-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 32px 20px;
+  color: var(--trending-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+}
 
-    .trending-details-header {
-        padding: 14px 16px;
-    }
+.trending-details-page .trending-details-message h3,
+.trending-details-page .trending-details-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 
-    .trending-details-info {
-        padding: 24px 18px;
-    }
+.trending-details-page .trending-details-message h3 {
+  color: var(--trending-text);
+  font-size: 18px;
+  font-weight: 650;
+}
 
-    .trending-details-info h2 {
-        font-size: 21px;
-    }
+.trending-details-page .trending-details-message h3 + p,
+.trending-details-page .trending-details-message p + p {
+  margin-top: 7px;
+}
+
+.trending-details-page .trending-details-message button {
+  min-height: 38px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--trending-accent);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.trending-details-page .trending-details-message button:hover {
+  background: var(--trending-accent-hover);
+}
+
+/* Post overrides apply only inside TrendingDetails, not other post feeds. */
+.trending-details-page .post-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  outline: none;
+  background: var(--trending-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  color: var(--trending-text);
+}
+
+.trending-details-page .post-card:last-child {
+  margin-bottom: 0;
+}
+
+/* Makes the view tracker cover the card without affecting its layout. */
+.trending-details-page .post-view-tracker {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.trending-details-page .post-card > .post-author-link,
+.trending-details-page .post-card > .post-body {
+  position: relative;
+  z-index: 1;
+}
+
+.trending-details-page .post-author-link {
+  flex: 0 0 auto;
+  margin: 0;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.trending-details-page .post-avatar {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: var(--trending-accent-soft);
+  color: var(--trending-accent);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.trending-details-page .post-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--trending-surface-soft);
+}
+
+.trending-details-page .post-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.trending-details-page .post-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 0 8px;
+}
+
+.trending-details-page .post-author-info {
+  min-width: 0;
+}
+
+.trending-details-page .post-author-info .post-author-link {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+.trending-details-page .post-author-info h3 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--trending-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trending-details-page .post-author-info .post-author-link:hover h3 {
+  color: var(--trending-accent);
+}
+
+.trending-details-page .post-handle {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--trending-subtle);
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trending-details-page .post-content {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--trending-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.trending-details-page .post-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 420px;
+  margin: 12px 0 0;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: var(--trending-surface-soft);
+  object-fit: cover;
+}
+
+.trending-details-page .post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--trending-divider);
+  color: var(--trending-muted);
+}
+
+.trending-details-page .post-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--trending-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .trending-details-page {
+    width: calc(100% - 20px);
+    margin: 10px auto;
+    border-radius: 14px;
+  }
+
+  .trending-details-page .trending-details-header {
+    padding: 16px;
+  }
+
+  .trending-details-page .trending-details-header h1 {
+    font-size: 20px;
+  }
+
+  .trending-details-page .trending-details-info {
+    padding: 15px 16px;
+  }
+
+  .trending-details-page .trending-details-feed {
+    padding: 8px;
+  }
+
+  .trending-details-page .post-card {
+    gap: 10px;
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .trending-details-page .post-avatar {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .trending-details-page .post-view-count {
+    margin-left: 0; 
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trending-details-page .trending-back-button,
+  .trending-details-page .trending-details-message button {
+    transition: none;
+  }
 }
