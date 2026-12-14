@@ -16,7 +16,7 @@ import getUsers from "../controller/getUsers.js";
 import { getNews } from "../controller/news.js";
 import { getTrendingDetails } from "../controller/TrendingDetails.js";
 import { getRecommendations } from "../controller/recommendations.js";
-
+import profileUpload from "../controller/ProfileUpload.js";
 
 
 import {

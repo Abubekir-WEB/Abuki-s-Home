@@ -1,5 +1,6 @@
 .env
 node_modules/
+backend/feed-load-report.json
 
 # Playwright
 /test-results/

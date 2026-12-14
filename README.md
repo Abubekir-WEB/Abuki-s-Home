@@ -94,15 +94,13 @@ npm install
 
 ## Database Configuration
 
-The backend currently defines its MySQL connection in `backend/db/dbConnection.js`.
+The backend reads MySQL settings from environment variables. Add the following values to `backend/.env`:
 
-Update the following values for your MySQL environment:
-
-```js
-host: "localhost",
-user: "your_mysql_user",
-database: "twitter_clone",
-password: "your_mysql_password"
+```dotenv
+DB_HOST=localhost
+DB_USER=your_mysql_user
+DB_NAME=twitter_clone
+DB_PASSWORD=your_mysql_password
 ```
 
 Create the required database and tables before starting the application.

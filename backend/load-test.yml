@@ -1,0 +1,26 @@
+config:
+  target: "http://localhost:4000"
+  processor: "./load-test-processor.mjs"
+
+before:
+  flow:
+    - post:
+        url: "/user/login"
+        beforeRequest: requireLoginCredentials
+        json:
+          email: "{{ $processEnvironment.TEST_EMAIL }}"
+          password: "{{ $processEnvironment.TEST_PASSWORD }}"
+        capture:
+          - regexp: '"([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"'
+            group: 1
+            as: jwtToken
+        afterResponse: assertStatus200
+
+scenarios:
+  - name: "Check JWT authentication"
+    flow:
+      - get:
+          url: "/user/getFile"
+          headers:
+            Authorization: "Bearer {{ jwtToken }}"
+          afterResponse: assertStatus200

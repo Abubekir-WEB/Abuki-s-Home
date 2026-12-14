@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -9,20 +8,16 @@ import "./Profile.css";
 
 const API_URL = "http://localhost:4000";
 const PROFILE_API = `${API_URL}/user/profile`;
+const GEOCODE_API =
+  "https://api.bigdatacloud.net/data/reverse-geocode-client";
 
 // Generate image URL
 const getImageUrl = (imagePath) => {
-  if (!imagePath || typeof imagePath !== "string") {
-    return null;
-  }
+  if (!imagePath || typeof imagePath !== "string") return null;
 
   const path = imagePath.trim();
-
   if (!path) return null;
-
-  if (/^https?:\/\//i.test(path)) {
-    return path;
-  }
+  if (/^https?:\/\//i.test(path)) return path;
 
   return `${API_URL}/${path.replace(/^\/+/, "")}`;
 };
@@ -33,18 +28,18 @@ const getCurrentUserId = (token) => {
 
   try {
     const decoded = jwtDecode(token);
-
     const id =
-      decoded.id ??
-      decoded.userid ??
-      decoded.userId ??
-      decoded._id;
+      decoded.id ?? decoded.userid ?? decoded.userId ?? decoded._id;
 
     return id == null ? null : String(id);
   } catch (error) {
     console.error("Unable to decode JWT:", error);
     return null;
   }
+};
+
+const hideBrokenImage = (event) => {
+  event.currentTarget.style.display = "none";
 };
 
 function Profile() {
@@ -64,18 +59,20 @@ function Profile() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingPicture, setUploadingPicture] = useState(false);
-
+  const [locating, setLocating] = useState(false);
   const [editError, setEditError] = useState("");
   const [editSuccess, setEditSuccess] = useState("");
 
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
   const [bio, setBio] = useState("");
+  const [location, setLocation] = useState("");
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
 
-  // Check whether this is the logged-in user's profile
+  const busy = saving || uploadingPicture;
+
   const isOwnProfile =
     currentUserId !== null &&
     profile?.userid != null &&
@@ -91,9 +88,7 @@ function Profile() {
     const imageUrl = URL.createObjectURL(selectedFile);
     setPreviewImage(imageUrl);
 
-    return () => {
-      URL.revokeObjectURL(imageUrl);
-    };
+    return () => URL.revokeObjectURL(imageUrl);
   }, [selectedFile]);
 
   // Fetch profile information
@@ -113,23 +108,17 @@ function Profile() {
       setError("");
 
       try {
-        const response = await axios.get(
+        const { data } = await axios.get(
           `${PROFILE_API}/${encodeURIComponent(userid)}`,
           {
-            headers: token
-              ? { Authorization: `Bearer ${token}` }
-              : {},
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
           }
         );
 
         if (cancelled) return;
 
-        const data = response.data;
-
-        if (!data || !data.user) {
-          throw new Error(
-            "The server did not return profile information."
-          );
+        if (!data?.user) {
+          throw new Error("The server did not return profile information.");
         }
 
         setProfile(data.user);
@@ -140,12 +129,8 @@ function Profile() {
         console.error("Unable to load profile:", err);
 
         const status = err.response?.status;
-
         let message =
           err.response?.data?.message ||
-          (typeof err.response?.data === "string"
-            ? err.response.data
-            : "") ||
           err.message ||
           "Unable to load this profile.";
 
@@ -162,9 +147,7 @@ function Profile() {
         setProfile(null);
         setPosts([]);
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
@@ -175,24 +158,21 @@ function Profile() {
     };
   }, [userid, token]);
 
-  // Open edit profile modal
   const openEditProfile = () => {
     if (!profile || !isOwnProfile) return;
 
     setFirstname(profile.firstname || "");
     setLastname(profile.lastname || "");
     setBio(profile.bio || "");
-
+    setLocation(profile.location || "");
     setSelectedFile(null);
     setEditError("");
     setEditSuccess("");
-
     setIsEditOpen(true);
   };
 
-  // Close edit profile modal
   const closeEditProfile = () => {
-    if (saving || uploadingPicture) return;
+    if (busy) return;
 
     setIsEditOpen(false);
     setSelectedFile(null);
@@ -200,10 +180,8 @@ function Profile() {
     setEditSuccess("");
   };
 
-  // Select profile picture
   const handlePictureChange = (event) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
 
     setEditError("");
@@ -224,7 +202,50 @@ function Profile() {
     setSelectedFile(file);
   };
 
-  // Save profile information
+  // Fill the location field from the device position
+  const detectLocation = () => {
+    setEditError("");
+    setEditSuccess("");
+
+    if (!navigator.geolocation) {
+      setEditError("Your browser does not support location. Type it instead.");
+      return;
+    }
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const { data } = await axios.get(GEOCODE_API, {
+            params: {
+              latitude: coords.latitude,
+              longitude: coords.longitude,
+              localityLanguage: "en",
+            },
+          });
+
+          const place = [data.city || data.locality, data.countryName]
+            .filter(Boolean)
+            .join(", ");
+
+          if (place) setLocation(place);
+          else setEditError("Could not find your city. Type it instead.");
+        } catch (err) {
+          console.error("Location lookup failed:", err);
+          setEditError("Could not look up your location. Type it instead.");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        setEditError("Location access failed. Allow it or type your location.");
+      },
+      { timeout: 10000 }
+    );
+  };
+
   const handleSaveProfile = async (event) => {
     event.preventDefault();
 
@@ -233,13 +254,15 @@ function Profile() {
       return;
     }
 
-    if (!firstname.trim() || !lastname.trim()) {
-      setEditError("First name and last name are required.");
-      return;
-    }
+    const updated = {
+      firstname: firstname.trim(),
+      lastname: lastname.trim(),
+      bio: bio.trim(),
+      location: location.trim(),
+    };
 
-    if (bio.trim().length > 500) {
-      setEditError("Bio cannot exceed 500 characters.");
+    if (!updated.firstname || !updated.lastname) {
+      setEditError("First name and last name are required.");
       return;
     }
 
@@ -248,32 +271,12 @@ function Profile() {
     setEditSuccess("");
 
     try {
-      const updatedFirstname = firstname.trim();
-      const updatedLastname = lastname.trim();
-      const updatedBio = bio.trim();
-
-      const response = await axios.put(
-        PROFILE_API,
-        {
-          firstname: updatedFirstname,
-          lastname: updatedLastname,
-          bio: updatedBio,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.put(PROFILE_API, updated, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (response.data.success) {
-        setProfile((previous) => ({
-          ...previous,
-          firstname: updatedFirstname,
-          lastname: updatedLastname,
-          bio: updatedBio,
-        }));
-
+        setProfile((previous) => ({ ...previous, ...updated }));
         setEditSuccess("Profile updated successfully!");
       } else {
         setEditError(
@@ -282,17 +285,14 @@ function Profile() {
       }
     } catch (err) {
       console.error("Profile update failed:", err);
-
       setEditError(
-        err.response?.data?.message ||
-          "Unable to update your profile."
+        err.response?.data?.message || "Unable to update your profile."
       );
     } finally {
       setSaving(false);
     }
   };
 
-  // Upload profile picture
   const handleUploadPicture = async () => {
     if (!token) {
       setEditError("Please log in again.");
@@ -312,22 +312,15 @@ function Profile() {
       const formData = new FormData();
       formData.append("profilePicture", selectedFile);
 
-      const response = await axios.put(
-        `${PROFILE_API}/picture`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.put(`${PROFILE_API}/picture`, formData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (response.data.success) {
         setProfile((previous) => ({
           ...previous,
           profilePicture: response.data.profilePicture,
         }));
-
         setSelectedFile(null);
         setEditSuccess("Profile picture updated successfully!");
       } else {
@@ -337,26 +330,18 @@ function Profile() {
       }
     } catch (err) {
       console.error("Picture upload failed:", err);
-
       setEditError(
-        err.response?.data?.message ||
-          "Unable to upload profile picture."
+        err.response?.data?.message || "Unable to upload profile picture."
       );
     } finally {
       setUploadingPicture(false);
     }
   };
 
-  // Navigate to messaging
   const handleMessage = () => {
-    navigate("/messaging", {
-      state: {
-        selectedUser: profile,
-      },
-    });
+    navigate("/messaging", { state: { selectedUser: profile } });
   };
 
-  // Loading screen
   if (loading) {
     return (
       <main className="profile-loading" aria-live="polite">
@@ -366,13 +351,11 @@ function Profile() {
     );
   }
 
-  // Error screen
   if (error || !profile) {
     return (
       <main className="profile-error">
         <h2>Profile unavailable</h2>
         <p>{error || "This user could not be found."}</p>
-
         <button type="button" onClick={() => navigate("/")}>
           Go Home
         </button>
@@ -382,14 +365,11 @@ function Profile() {
 
   const profileImage = getImageUrl(profile.profilePicture);
   const coverImage = getImageUrl(profile.coverPicture);
-
-  const followingCount = Number(profile.followingCount ?? 0);
-  const followerCount = Number(profile.followerCount ?? 0);
+  const fullName = `${profile.firstname || ""} ${profile.lastname || ""}`;
+  const initial = profile.firstname?.charAt(0).toUpperCase() || "U";
 
   return (
     <main className="profile-page">
-
-      {/* Profile Header */}
       <header className="profile-topbar">
         <button
           type="button"
@@ -401,51 +381,34 @@ function Profile() {
         </button>
 
         <div>
-          <h2>
-            {profile.firstname} {profile.lastname}
-          </h2>
-
-          <span>{posts.length} posts</span>
+          <h2>{fullName}</h2>
+          <span>
+            {posts.length} {posts.length === 1 ? "post" : "posts"}
+          </span>
         </div>
       </header>
 
-      {/* Cover Banner */}
+      {/* The cover area stays for layout; the image is shown only if saved */}
       <div className="profile-cover">
         {coverImage && (
-          <img
-            src={coverImage}
-            alt="Profile cover"
-            onError={(event) => {
-              event.currentTarget.style.display = "none";
-            }}
-          />
+          <img src={coverImage} alt="Profile cover" onError={hideBrokenImage} />
         )}
       </div>
 
-      {/* Profile Information */}
       <section className="profile-information">
-
-        {/* Profile Actions */}
         <div className="profile-actions">
-
-          {/* Profile Avatar */}
           <div className="profile-avatar">
             {profileImage ? (
               <img
                 src={profileImage}
-                alt={`${profile.firstname || "User"}'s profile`}
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
+                alt={`${fullName}'s profile`}
+                onError={hideBrokenImage}
               />
             ) : (
-              <span>
-                {profile.firstname?.charAt(0).toUpperCase() || "U"}
-              </span>
+              <span>{initial}</span>
             )}
           </div>
 
-          {/* Action Buttons */}
           {isOwnProfile ? (
             <button
               type="button"
@@ -460,7 +423,6 @@ function Profile() {
                 userid={profile.userid}
                 currentUserId={currentUserId}
               />
-
               <button
                 type="button"
                 className="profile-edit-button"
@@ -472,154 +434,92 @@ function Profile() {
           )}
         </div>
 
-        {/* Profile Identity */}
         <div className="profile-identity">
-          <h1>
-            {profile.firstname} {profile.lastname}
-          </h1>
-
-          <p className="profile-handle">
-            @user{profile.userid}
-          </p>
+          <h1>{fullName}</h1>
         </div>
 
-        {/* Bio */}
-        <p className="profile-bio">
-          {profile.bio?.trim() || "No bio yet."}
-        </p>
+        {profile.bio?.trim() && (
+          <p className="profile-bio">{profile.bio}</p>
+        )}
 
-        {/* Profile Location */}
-        <div className="profile-meta">
-          <span>📍 Ethiopia</span>
-        </div>
+        {profile.location?.trim() && (
+          <div className="profile-meta">
+            <span>📍 {profile.location}</span>
+          </div>
+        )}
 
-        {/* Followers and Following */}
         <div className="profile-stats">
           <button
             type="button"
             onClick={() =>
-              navigate("/follow", {
-                state: { userid: profile.userid },
-              })
+              navigate("/follow", { state: { userid: profile.userid } })
             }
           >
-            <strong>{followingCount}</strong>
+            <strong>{Number(profile.followingCount ?? 0)}</strong>
             <span>Following</span>
           </button>
 
           <button
             type="button"
             onClick={() =>
-              navigate("/follower", {
-                state: { userid: profile.userid },
-              })
+              navigate("/follower", { state: { userid: profile.userid } })
             }
           >
-            <strong>{followerCount}</strong>
+            <strong>{Number(profile.followerCount ?? 0)}</strong>
             <span>Followers</span>
           </button>
         </div>
       </section>
 
-      {/* Profile Tabs */}
-      <nav className="profile-tabs" aria-label="Profile sections">
-        <button type="button" className="active">
-          Posts
-        </button>
-
-        <button type="button" disabled>
-          Replies
-        </button>
-
-        <button type="button" disabled>
-          Media
-        </button>
-
-        <button type="button" disabled>
-          Likes
-        </button>
-      </nav>
-
-      {/* User Posts */}
-      <section className="profile-posts" aria-label="User posts">
-        {posts.length === 0 ? (
-          <div className="profile-empty">
-            <h2>Nothing to see here — yet</h2>
-
-            <p>
-              When this user posts, their posts will appear here.
-            </p>
-          </div>
-        ) : (
-          posts.map((post, index) => {
+      {posts.length > 0 && (
+        <section className="profile-posts" aria-label="User posts">
+          {posts.map((post, index) => {
             const postImage = getImageUrl(post.postPicture);
 
             return (
-              <article
-                className="profile-post"
-                key={post.postid ?? index}
-              >
-                {/* Post Avatar */}
+              <article className="profile-post" key={post.postid ?? index}>
                 <div className="profile-post-avatar">
                   {profileImage ? (
                     <img
                       src={profileImage}
                       alt=""
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                      }}
+                      onError={hideBrokenImage}
                     />
                   ) : (
-                    <span>
-                      {profile.firstname?.charAt(0).toUpperCase() || "U"}
-                    </span>
+                    <span>{initial}</span>
                   )}
                 </div>
 
-                {/* Post Content */}
                 <div className="profile-post-body">
                   <div className="profile-post-author">
-                    <strong>
-                      {profile.firstname} {profile.lastname}
-                    </strong>
-
-                    <span>@user{profile.userid}</span>
+                    <strong>{fullName}</strong>
                   </div>
 
-                  {/* Post Text */}
                   {post.postText && (
-                    <p className="profile-post-text">
-                      {post.postText}
-                    </p>
+                    <p className="profile-post-text">{post.postText}</p>
                   )}
 
-                  {/* Post Image */}
                   {postImage && (
                     <img
                       className="profile-post-image"
                       src={postImage}
                       alt="Post attachment"
                       loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                      }}
+                      onError={hideBrokenImage}
                     />
                   )}
                 </div>
               </article>
             );
-          })
-        )}
-      </section>
+          })}
+        </section>
+      )}
 
-      {/* EDIT PROFILE MODAL */}
       {isEditOpen && (
         <div
           className="edit-profile-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              closeEditProfile();
-            }
+            if (event.target === event.currentTarget) closeEditProfile();
           }}
         >
           <section
@@ -628,34 +528,29 @@ function Profile() {
             aria-modal="true"
             aria-labelledby="edit-profile-title"
           >
-
-            {/* Modal Header */}
             <div className="edit-profile-header">
               <button
                 type="button"
                 className="edit-profile-close"
                 onClick={closeEditProfile}
-                disabled={saving || uploadingPicture}
+                disabled={busy}
                 aria-label="Close edit profile"
               >
                 ×
               </button>
 
-              <h2 id="edit-profile-title">
-                Edit profile
-              </h2>
+              <h2 id="edit-profile-title">Edit profile</h2>
 
               <button
                 type="submit"
                 form="edit-profile-form"
                 className="edit-profile-save"
-                disabled={saving || uploadingPicture}
+                disabled={busy || locating}
               >
                 {saving ? "Saving..." : "Save"}
               </button>
             </div>
 
-            {/* Picture Section */}
             <div className="edit-picture-section">
               <div className="edit-picture-preview">
                 {previewImage || profileImage ? (
@@ -664,9 +559,7 @@ function Profile() {
                     alt="Profile preview"
                   />
                 ) : (
-                  <span>
-                    {firstname.charAt(0).toUpperCase() || "U"}
-                  </span>
+                  <span>{initial}</span>
                 )}
               </div>
 
@@ -677,7 +570,6 @@ function Profile() {
                 >
                   Choose picture
                 </label>
-
                 <input
                   id="profile-picture-input"
                   type="file"
@@ -685,32 +577,25 @@ function Profile() {
                   onChange={handlePictureChange}
                   hidden
                 />
-
                 <button
                   type="button"
                   className="upload-picture-button"
                   onClick={handleUploadPicture}
-                  disabled={!selectedFile || uploadingPicture || saving}
+                  disabled={!selectedFile || busy}
                 >
                   {uploadingPicture ? "Uploading..." : "Upload picture"}
                 </button>
               </div>
 
-              <small>
-                JPG, PNG or other image formats. Maximum 5MB.
-              </small>
+              <small>JPG, PNG or other image formats. Maximum 5MB.</small>
             </div>
 
-            {/* Profile Form */}
             <form
               id="edit-profile-form"
               onSubmit={handleSaveProfile}
               className="edit-profile-fields"
             >
-              <label htmlFor="edit-firstname">
-                First name
-              </label>
-
+              <label htmlFor="edit-firstname">First name</label>
               <input
                 id="edit-firstname"
                 type="text"
@@ -718,13 +603,10 @@ function Profile() {
                 onChange={(event) => setFirstname(event.target.value)}
                 maxLength={100}
                 required
-                disabled={saving || uploadingPicture}
+                disabled={busy}
               />
 
-              <label htmlFor="edit-lastname">
-                Last name
-              </label>
-
+              <label htmlFor="edit-lastname">Last name</label>
               <input
                 id="edit-lastname"
                 type="text"
@@ -732,13 +614,10 @@ function Profile() {
                 onChange={(event) => setLastname(event.target.value)}
                 maxLength={100}
                 required
-                disabled={saving || uploadingPicture}
+                disabled={busy}
               />
 
-              <label htmlFor="edit-bio">
-                Bio
-              </label>
-
+              <label htmlFor="edit-bio">Bio</label>
               <textarea
                 id="edit-bio"
                 value={bio}
@@ -746,12 +625,28 @@ function Profile() {
                 maxLength={500}
                 rows={4}
                 placeholder="Tell people about yourself..."
-                disabled={saving || uploadingPicture}
+                disabled={busy}
               />
+              <div className="bio-character-count">{bio.length}/500</div>
 
-              <div className="bio-character-count">
-                {bio.length}/500
-              </div>
+              <label htmlFor="edit-location">Location</label>
+              <input
+                id="edit-location"
+                type="text"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                maxLength={100}
+                placeholder="City, country"
+                disabled={busy || locating}
+              />
+              <button
+                type="button"
+                className="choose-picture-button"
+                onClick={detectLocation}
+                disabled={busy || locating}
+              >
+                {locating ? "Finding..." : "Use my current location"}
+              </button>
 
               {editError && (
                 <p className="edit-profile-error" role="alert">

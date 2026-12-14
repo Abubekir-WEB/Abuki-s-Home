@@ -1,11 +1,8 @@
-
 import connection from "../db/dbConnection.js";
 
 // Get a user's profile and posts
 function Profile(req, res) {
   const userid = Number(req.params.userid);
-
-  console.log("Profile controller reached:", req.params.userid);
 
   if (!Number.isSafeInteger(userid) || userid <= 0) {
     return res.status(400).json({
@@ -21,6 +18,7 @@ function Profile(req, res) {
       u.lastname,
       u.profilePicture,
       u.bio,
+      u.location,
       (
         SELECT COUNT(*)
         FROM follows AS f
@@ -82,7 +80,6 @@ function Profile(req, res) {
   });
 }
 
-
 // Update the logged-in user's profile details
 export function updateProfile(req, res) {
   const userid = req.user?.id;
@@ -94,22 +91,23 @@ export function updateProfile(req, res) {
     });
   }
 
-  const { firstname, lastname, bio } = req.body;
+  const { firstname, lastname, bio, location } = req.body;
 
   if (
-    typeof firstname !== "string" ||
-    typeof lastname !== "string" ||
-    typeof bio !== "string"
+    [firstname, lastname, bio, location].some(
+      (value) => typeof value !== "string"
+    )
   ) {
     return res.status(400).json({
       success: false,
-      message: "First name, last name and bio are required",
+      message: "First name, last name, bio and location are required",
     });
   }
 
   const cleanFirstname = firstname.trim();
   const cleanLastname = lastname.trim();
   const cleanBio = bio.trim();
+  const cleanLocation = location.trim();
 
   if (!cleanFirstname || !cleanLastname) {
     return res.status(400).json({
@@ -132,40 +130,50 @@ export function updateProfile(req, res) {
     });
   }
 
+  if (cleanLocation.length > 100) {
+    return res.status(400).json({
+      success: false,
+      message: "Location must be 100 characters or fewer",
+    });
+  }
+
   const sql = `
     UPDATE userregister
-    SET firstname = ?, lastname = ?, bio = ?
+    SET firstname = ?, lastname = ?, bio = ?, location = ?
     WHERE userid = ?
   `;
 
-  connection.query(
-    sql,
-    [cleanFirstname, cleanLastname, cleanBio, userid],
-    (err, result) => {
-      if (err) {
-        console.error("Profile update failed:", err);
+  const values = [
+    cleanFirstname,
+    cleanLastname,
+    cleanBio,
+    cleanLocation || null,
+    userid,
+  ];
 
-        return res.status(500).json({
-          success: false,
-          message: "Failed to update profile",
-        });
-      }
+  connection.query(sql, values, (err, result) => {
+    if (err) {
+      console.error("Profile update failed:", err);
 
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "User not found",
-        });
-      }
-
-      return res.status(200).json({
-        success: true,
-        message: "Profile updated successfully",
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update profile",
       });
     }
-  );
-}
 
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+    });
+  });
+}
 
 // Upload or replace the logged-in user's profile picture
 export function uploadProfilePicture(req, res) {
@@ -193,28 +201,22 @@ export function uploadProfilePicture(req, res) {
     WHERE userid = ?
   `;
 
-  connection.query(
-    sql,
-    [profilePicture, userid],
-    (err, result) => {
-      if (err) {
-        console.error("Profile picture update failed:", err);
+  connection.query(sql, [profilePicture, userid], (err) => {
+    if (err) {
+      console.error("Profile picture update failed:", err);
 
-        return res.status(500).json({
-          success: false,
-          message: "Failed to update profile picture",
-        });
-      }
-
-   
-
-      return res.status(200).json({
-        success: true,
-        message: "Profile picture updated successfully",
-        profilePicture,
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update profile picture",
       });
     }
-  );
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile picture updated successfully",
+      profilePicture,
+    });
+  });
 }
 
 export default Profile;

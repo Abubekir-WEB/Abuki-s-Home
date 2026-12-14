@@ -1,7 +1,9 @@
+
 import { useState } from "react";
 import axios from "axios";
 import "./SignUp.css";
-import {useNavigate} from 'react-router-dom'
+import { useNavigate } from "react-router-dom";
+
 function SignUp() {
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
@@ -9,41 +11,66 @@ function SignUp() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate()
+
+  const navigate = useNavigate();
+
   async function handlesubmit(e) {
     e.preventDefault();
+
     setError("");
     setLoading(true);
+
     try {
-      const response = await axios.post("http://localhost:4000/user/signup", {
-        firstname: firstname,
-        lastname: lastname,
-        email: email,
-        password: password,
-      });
+      const response = await axios.post(
+        "http://localhost:4000/user/signup",
+        {
+          firstname,
+          lastname,
+          email,
+          password,
+        }
+      );
+
       console.log(response.data);
+
+      // Navigate only after successful registration
+      navigate("/");
     } catch (error) {
       console.log(error);
-      setError("Something went wrong. Please try again.");
+
+      setError(
+        error.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   }
-  function handleSignp() {
-    navigate("/posts")
-  }
+
   return (
     <div className="signup-page">
       <div className="signup-card">
         <div className="signup-badge">Abuki's Home</div>
+
         <h1 className="signup-title">
           Create <span>your account</span>
         </h1>
-        <p className="signup-subtitle">Join the conversation today.</p>
-        <form className="signup-form" onSubmit={handlesubmit} method="post">
+
+        <p className="signup-subtitle">
+          Join the conversation today.
+        </p>
+
+        <form
+          className="signup-form"
+          onSubmit={handlesubmit}
+          method="post"
+        >
           <div className="signup-name-row">
             <div>
-              <label className="signup-label" htmlFor="firstname">First name</label>
+              <label className="signup-label" htmlFor="firstname">
+                First name
+              </label>
+
               <input
                 id="firstname"
                 className="signup-input"
@@ -54,8 +81,12 @@ function SignUp() {
                 required
               />
             </div>
+
             <div>
-              <label className="signup-label" htmlFor="lastname">Last name</label>
+              <label className="signup-label" htmlFor="lastname">
+                Last name
+              </label>
+
               <input
                 id="lastname"
                 className="signup-input"
@@ -67,7 +98,11 @@ function SignUp() {
               />
             </div>
           </div>
-          <label className="signup-label" htmlFor="email">Email</label>
+
+          <label className="signup-label" htmlFor="email">
+            Email
+          </label>
+
           <input
             id="email"
             className="signup-input"
@@ -77,7 +112,11 @@ function SignUp() {
             placeholder="Enter your email"
             required
           />
-          <label className="signup-label" htmlFor="password">Password</label>
+
+          <label className="signup-label" htmlFor="password">
+            Password
+          </label>
+
           <input
             id="password"
             className="signup-input"
@@ -87,13 +126,29 @@ function SignUp() {
             placeholder="Create a password"
             required
           />
+
           {error && <p className="signup-error">{error}</p>}
-          <button className="signup-button" type="submit" onClick={handleSignp} disabled={loading}>
+
+          <button
+            className="signup-button"
+            type="submit"
+            disabled={loading}
+          >
             {loading ? "Creating account..." : "Sign up"}
           </button>
         </form>
+
         <p className="signup-footer">
-          Already have an account? <a href="#">Log in</a>
+          Already have an account?{" "}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/");
+            }}
+          >
+            Log in
+          </a>
         </p>
       </div>
     </div>
